@@ -1,0 +1,56 @@
+name: Uppdatera kurser, larm & sida
+
+on:
+  schedule:
+    # Var 15:e minut, mån-fre 07-16 UTC (= ca 08-18 svensk tid, täcker börsdagen året runt).
+    - cron: "*/15 7-16 * * 1-5"
+    # En gång på kvällen så att fondkurser (som sätts efter stängning) kommer med.
+    - cron: "30 20 * * 1-5"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: update-prices
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Hämta kurser och kolla gränser
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: node scripts/update.mjs
+
+      - name: Spara data i repot
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data
+          if git diff --cached --quiet; then echo "Inga ändringar"; exit 0; fi
+          git commit -m "Uppdatera kurser"
+          git pull --rebase origin main
+          git push
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
