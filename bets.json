@@ -1,3 +1,33 @@
 {
-  "bets": []
+  "bets": [
+    {
+      "id": "bmx1ywipc66wk",
+      "ticker": "AAPL",
+      "name": "apple",
+      "type": "aktie",
+      "status": "open",
+      "buyDate": "2026-11-29",
+      "buyPrice": 1000,
+      "quantity": 1,
+      "fee": 1,
+      "thesis": "",
+      "stopLoss": 980,
+      "stopNote": "0",
+      "targets": [
+        {
+          "price": 1200,
+          "note": "12"
+        }
+      ],
+      "alerts": [
+        {
+          "price": 980,
+          "direction": "below",
+          "note": ""
+        }
+      ],
+      "sales": [],
+      "notes": ""
+    }
+  ]
 }
